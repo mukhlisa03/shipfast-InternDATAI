@@ -193,7 +193,7 @@ def parse_date(value) -> dt.date | None:
     raise ValueError(f"bad date: {value!r}")
 
 
-# --------------------------------------------------------------------------- T3: weight and phone
+# T3: weight and phone
 
 _WEIGHT_RE = re.compile(r"([0-9]+(?:[.,][0-9]+)?)\s*(kg|g)?", re.IGNORECASE | re.ASCII)
 
@@ -218,7 +218,7 @@ def parse_weight(value) -> float | None:
     unit = (m.group(2) or "kg").lower()
     if unit == "g":
         number /= 1000
-    return round(number, 3)
+    return round(number, 3)   
 
 
 def normalize_phone(value) -> str | None:
