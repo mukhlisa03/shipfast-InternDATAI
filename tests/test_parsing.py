@@ -101,3 +101,6 @@ def test_weight_empty_and_invalid():
 ])
 def test_phone(text, expected):
     assert normalize_phone(text) == expected
+
+
+

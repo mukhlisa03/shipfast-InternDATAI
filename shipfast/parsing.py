@@ -1,8 +1,3 @@
-"""T1-T3: parsing helpers. Rules: TASKS.md and DATASET.md.
-
-Every function returns a value, returns None for an empty input, or raises ValueError.
-It never returns a guess.
-"""
 from __future__ import annotations
 
 import datetime as dt
