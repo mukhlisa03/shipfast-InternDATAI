@@ -1,20 +1,17 @@
 """T4: shipment cleaning."""
-from __future__ import annotations
 
+from __future__ import annotations
 import datetime as dt
 import json
 import pathlib
-
 import pandas as pd
-
-from .parsing import normalize_phone, parse_amount, parse_date, parse_datetime, parse_weight  # noqa: F401
+from .parsing import normalize_phone, parse_amount, parse_date, parse_datetime, parse_weight  
 
 CLEAN_COLUMNS = ["shipment_id", "customer_phone", "carrier_code", "origin_city", "dest_city", "created_at",
                  "promised_date", "weight_kg", "cost", "currency", "status", "updated_at"]
 
 
 def load_reference(data_dir) -> tuple[list[dict], dict]:
-    """Given: returns (carriers, cities) from carriers.json and cities.json."""
     d = pathlib.Path(data_dir)
     carriers = json.loads((d / "carriers.json").read_text(encoding="utf-8"))["carriers"]
     cities = json.loads((d / "cities.json").read_text(encoding="utf-8"))
@@ -22,7 +19,6 @@ def load_reference(data_dir) -> tuple[list[dict], dict]:
 
 
 def read_shipments(path) -> pd.DataFrame:
-    """Given: every column as a string, empty cells as "" (not NaN)."""
     return pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8")
 
 
@@ -31,13 +27,11 @@ REJECT_COLUMNS = ["row", "shipment_id", "reason"]
 
 
 def normalize_status(value) -> str:
-    """Trim, lower-case, '-' and ' ' -> '_', 'canceled' -> 'cancelled'."""
     s = str(value).strip().lower().replace("-", "_").replace(" ", "_")
     return s.replace("canceled", "cancelled")
 
 
 def _city_lookup(cities: dict) -> dict:
-    """casefolded name or alias -> canonical name."""
     lookup: dict[str, str] = {}
     for canonical in cities:
         lookup.setdefault(canonical.strip().casefold(), canonical)
@@ -48,7 +42,6 @@ def _city_lookup(cities: dict) -> dict:
 
 
 def _updated_key(text):
-    """Sort key of an updated_at value (always valid, but never crash on a bad one)."""
     try:
         return parse_datetime(text) or dt.datetime.min
     except ValueError:
@@ -56,12 +49,11 @@ def _updated_key(text):
 
 
 def clean_shipments(raw: pd.DataFrame, carriers: list[dict], cities: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """T4. Returns (clean, rejects). See TASKS.md for the exact rules, columns and order."""
     carrier_codes = {str(c["code"]) for c in carriers}
     city_of = _city_lookup(cities)
 
     rejects: list[tuple[int, str, str]] = []
-    latest: dict[str, tuple] = {}          # trimmed id -> (updated_at, row number, record)
+    latest: dict[str, tuple] = {}         
 
     # Step 1 and 2: missing id, then keep the latest version of every id
     for n, rec in enumerate(raw.to_dict("records"), start=1):
@@ -71,7 +63,6 @@ def clean_shipments(raw: pd.DataFrame, carriers: list[dict], cities: dict) -> tu
             continue
         key = _updated_key(rec.get("updated_at", ""))
         best = latest.get(sid)
-        # greatest updated_at wins; on a tie the later row wins
         if best is None or key >= best[0]:
             latest[sid] = (key, n, rec)
 
