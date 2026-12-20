@@ -1,18 +1,13 @@
-"""T10: the pipeline.
+"""T10: the pipeline."""
 
-    python -m shipfast.main --data data --out out --api-url http://localhost:8000 --api-key dev-key [--dsn ...]
-"""
 from __future__ import annotations
-
 import argparse
 import csv
 import json
 import pathlib
 import sys
 from concurrent.futures import ThreadPoolExecutor
-
 import pandas as pd
-
 from .api import ApiClient, ApiError
 from .cleaning import clean_shipments, load_reference, read_shipments
 from .events import delivery_metrics, read_events
@@ -20,7 +15,6 @@ from .report import carrier_report
 
 
 def _text(value, fmt=None) -> str:
-    """CSV cell: empty for None/NaN, otherwise formatted."""
     if value is None or (not isinstance(value, (str, bool)) and pd.isna(value)):
         return ""
     return fmt(value) if fmt else str(value)
@@ -42,7 +36,6 @@ def _date(v) -> str:
 
 
 def _prefetch(client: ApiClient, clean: pd.DataFrame) -> list:
-    """Download the customers and the rates for every needed day at the same time (saves waiting)."""
     days = sorted({ts.date() for ts, st in zip(pd.to_datetime(clean["created_at"]), clean["status"])
                    if st != "cancelled"})
     with ThreadPoolExecutor(max_workers=8) as pool:
