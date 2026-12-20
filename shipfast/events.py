@@ -1,11 +1,9 @@
 """T5-T6: tracking events and delivery metrics."""
-from __future__ import annotations
 
+from __future__ import annotations
 import json
 import pathlib
-
 import pandas as pd
-
 from .parsing import parse_datetime
 
 EVENT_COLUMNS = ["event_id", "shipment_id", "type", "ts"]
@@ -16,7 +14,6 @@ def _nonempty(value) -> bool:
 
 
 def read_events(folder) -> tuple[pd.DataFrame, dict]:
-    """T5. Read every *.jsonl file in folder -> (events DataFrame, stats dict)."""
     files = sorted(p for p in pathlib.Path(folder).glob("*.jsonl") if p.is_file())
     stats = {"files": len(files), "lines": 0, "bad_lines": 0, "duplicates": 0, "events": 0}
     seen: set[str] = set()
@@ -64,7 +61,6 @@ def _none_if_missing(value):
 
 
 def delivery_metrics(clean: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
-    """T6. One row per clean shipment: shipment_id, delivered_at, transit_hours, on_time."""
     shipments = clean[["shipment_id", "created_at"]].copy()
     shipments["created_at"] = pd.to_datetime(shipments["created_at"])
 
