@@ -1,6 +1,6 @@
 """T9: idempotent load into PostgreSQL."""
-from __future__ import annotations
 
+from __future__ import annotations
 import pandas as pd
 import psycopg
 
@@ -45,7 +45,6 @@ WHERE shipfast.shipments.updated_at < EXCLUDED.updated_at
 
 
 def _clean_value(value):
-    """pandas missing values -> None; Timestamp -> datetime; numpy scalars -> Python."""
     if value is None:
         return None
     try:
@@ -61,7 +60,6 @@ def _clean_value(value):
 
 
 def load_shipments(clean, dsn: str) -> None:
-    """T9. Create the table if needed and upsert `clean` (re-running must not duplicate; older data never wins)."""
     columns = ["shipment_id", "customer_phone", "carrier_code", "origin_city", "dest_city", "created_at",
                "promised_date", "weight_kg", "cost", "currency", "status", "updated_at"]
     rows = [tuple(_clean_value(v) for v in rec)

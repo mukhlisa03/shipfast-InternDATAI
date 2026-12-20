@@ -1,10 +1,9 @@
 from __future__ import annotations
-
 import datetime as dt
 import re
 from decimal import Decimal, InvalidOperation
 
-# --------------------------------------------------------------------------- T1: money
+# T1: money
 
 _EMPTY_WORDS = {"-", "n/a", "na", "null", "none"}
 # whitespace (incl. U+00A0, U+202F, U+2009), the dollar sign and the currency tokens
@@ -17,7 +16,6 @@ def _is_empty_text(text: str) -> bool:
 
 
 def _valid_grouping(int_part: str, sep: str) -> bool:
-    """First group 1-3 digits, every later group exactly 3 digits."""
     groups = int_part.split(sep)
     if not (1 <= len(groups[0]) <= 3) or not groups[0].isdigit():
         return False
@@ -25,7 +23,6 @@ def _valid_grouping(int_part: str, sep: str) -> bool:
 
 
 def parse_amount(value) -> Decimal | None:
-    """T1. A money string (or int/Decimal) -> Decimal with exactly 2 decimals, None if empty, ValueError if invalid."""
     if value is None:
         return None
     if isinstance(value, bool):
@@ -90,7 +87,7 @@ def parse_amount(value) -> Decimal | None:
     return -result if negative else result
 
 
-# --------------------------------------------------------------------------- T2: datetimes
+# T2: datetimes
 
 _TASHKENT = dt.timedelta(hours=5)
 _EPOCH = dt.datetime(1970, 1, 1)
@@ -111,7 +108,6 @@ def _build(year, month, day, hour, minute, second) -> dt.datetime:
 
 
 def parse_datetime(value) -> dt.datetime | None:
-    """T2. Any supported timestamp -> NAIVE datetime in Tashkent local time (UTC+5). None if empty."""
     if value is None:
         return None
     if isinstance(value, dt.datetime):
@@ -163,7 +159,6 @@ def parse_datetime(value) -> dt.datetime | None:
 
 
 def parse_date(value) -> dt.date | None:
-    """T2. YYYY-MM-DD, DD.MM.YYYY or MM/DD/YYYY -> date. None if empty."""
     if value is None:
         return None
     if isinstance(value, dt.datetime):
@@ -199,7 +194,6 @@ _WEIGHT_RE = re.compile(r"([0-9]+(?:[.,][0-9]+)?)\s*(kg|g)?", re.IGNORECASE | re
 
 
 def parse_weight(value) -> float | None:
-    """T3. '1.5', '1,5', '2.25 kg', '1500g' -> kilograms rounded to 3 decimals. None if empty."""
     if value is None:
         return None
     if isinstance(value, bool):
@@ -222,7 +216,6 @@ def parse_weight(value) -> float | None:
 
 
 def normalize_phone(value) -> str | None:
-    """T3. Any Uzbek phone spelling -> '+998XXXXXXXXX', or None if it isn't a valid Uzbek number."""
     if value is None:
         return None
     digits = re.sub(r"[^0-9]", "", str(value))
