@@ -1,6 +1,6 @@
 """T8: carrier report."""
-from __future__ import annotations
 
+from __future__ import annotations
 import pandas as pd
 
 REPORT_COLUMNS = ["carrier_code", "carrier_name", "shipments", "delivered", "on_time_rate",
@@ -12,8 +12,6 @@ def _to_date(value):
 
 
 def carrier_report(clean: pd.DataFrame, metrics: pd.DataFrame, carriers: list[dict], get_rate) -> pd.DataFrame:
-    """T8. One row per carrier in carriers.json, sorted by carrier_code. get_rate(date, currency) -> float."""
-    # cancelled shipments are excluded from every column
     active = clean[clean["status"] != "cancelled"]
     merged = active.merge(metrics[["shipment_id", "delivered_at", "transit_hours", "on_time"]],
                           on="shipment_id", how="left")
